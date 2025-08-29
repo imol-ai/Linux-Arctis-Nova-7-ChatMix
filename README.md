@@ -23,7 +23,7 @@ to adjust the audio when the user moves the dial on the headset.
 ## Requirements
 <br>
 
-The service itself depends on the `hidapi` python package.
+The service itself depends on the `headsetcontrol` binary.
 
 In order for the VAC to be initialized and for the volumes to be controlled, the system requires **Pipewire** (and the underlying **PulseAudio**)
 which are both fairly common on modern Linux systems out of the box.
@@ -33,7 +33,7 @@ which are both fairly common on modern Linux systems out of the box.
 ## Installation
 <br>
 
-Python 3 & python-hidapi required.
+Python 3 & `headsetcontrol` required.
 
 Run `install.sh` as your desktop user in the project root directory. You may need to provide your `sudo` password during installation for copying the udev rule for your device.
 
@@ -54,4 +54,4 @@ is running properly.
 
 # Acknowledgements
 
-Thanks to all the previous forks and their maintainers.
+Thanks to headsetcontrol, and all the previous forks of this repo and their maintainers.

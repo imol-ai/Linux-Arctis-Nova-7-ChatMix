@@ -1,4 +1,0 @@
-SUBSYSTEM=="usb", ATTRS{idVendor}=="1038", ATTRS{idProduct}=="2202", OWNER="${USER}", GROUP="${USER}", MODE="0664"
-
-ACTION=="add", SUBSYSTEM=="usb", ATTRS{idVendor}=="1038", ATTRS{idProduct}=="2202", TAG+="systemd", ENV{SYSTEMD_ALIAS}="/dev/arctis7"
-ACTION=="remove", SUBSYSTEM=="usb", ENV{PRODUCT}=="1038/2202/*", TAG+="systemd"

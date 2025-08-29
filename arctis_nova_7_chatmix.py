@@ -4,8 +4,11 @@ import signal
 import logging
 import traceback
 import re
-import hid
 import time
+import subprocess
+
+def map_value(x, in_min, in_max, out_min, out_max):
+	return int((x - in_min) * (out_max - out_min) / (in_max - in_min) + out_min)
 
 class ArctisNova7ChatMix:
 	def __init__(self):
@@ -15,16 +18,6 @@ class ArctisNova7ChatMix:
 
 		self.log = self._init_log()
 		self.log.info("Initializing an7cm...")
-
-		# identify the arctis nova 7 device
-		try:
-			self.dev = hid.device()
-			self.dev.open(0x1038, 0x2202)
-		except Exception as e:
-			self.log.error("""Failed to identify the Arctis Nova 7 device.
-			Please ensure it is connected.\n
-			Please note: This program only supports the 'Nova 7' model.""")
-			self.die_gracefully(trigger)
 
 		self.VAC = self._init_VAC()
 
@@ -144,11 +137,14 @@ class ArctisNova7ChatMix:
 		last = None
 		while True:
 			try:
-				self.dev.write([0x00, 0xb0])
-				resp = self.dev.read(8)
-				game,chat = resp[4], resp[5]
-				if game <= 100 and chat <= 100 and (game,chat) != last:
-					last = (game,chat)
+				resp = subprocess.run("headsetcontrol -d 0x1038:0x2202 -m", shell=True, capture_output=True, text=True).stdout
+				if not "Chatmix: " in resp:
+					raise Exception("Invalid response")
+				resp = -64+int(resp.split("Chatmix: ")[1][:-1])
+				if resp != last:
+					last = resp
+					game = 100 if resp <= 0 else map_value(resp, 0, 64, 100, 0)
+					chat = 100 if resp >= 0 else map_value(resp, -64, 0, 0, 100)
 					os.system(f'pactl set-sink-volume Arctis_Game {game}%')
 					os.system(f'pactl set-sink-volume Arctis_Chat {chat}%')
 					time.sleep(0.1)
