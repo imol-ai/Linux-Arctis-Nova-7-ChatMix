@@ -15,6 +15,7 @@ class ArctisNova7ChatMix:
 
 		# set to receive signal from systemd for termination
 		signal.signal(signal.SIGTERM, self.__handle_sigterm)
+		signal.signal(signal.SIGINT, self.__handle_sigterm)
 
 		self.log = self._init_log()
 		self.log.info("Initializing an7cm...")
